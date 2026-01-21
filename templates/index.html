@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Adventure Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #e94560;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #e94560;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        #game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #story-area {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #333;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .story-text {
+            font-size: 1.1em;
+            white-space: pre-wrap;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #start-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        #start-screen p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            color: #c0c0c0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #e94560, #c73e54);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #choices-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .choice-btn {
+            background: rgba(233, 69, 96, 0.1);
+            border: 2px solid #e94560;
+            color: #e8e8e8;
+            padding: 15px 20px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .choice-btn:hover {
+            background: rgba(233, 69, 96, 0.3);
+            transform: translateX(5px);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #custom-action-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        #custom-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #444;
+            color: #e8e8e8;
+            padding: 12px 15px;
+            font-size: 1em;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        #custom-input:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        #custom-input::placeholder {
+            color: #666;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #4a90a4, #357a8a);
+            padding: 12px 25px;
+        }
+
+        .send-btn:hover {
+            box-shadow: 0 5px 20px rgba(74, 144, 164, 0.4);
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #333;
+            border-top: 4px solid #e94560;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #turn-counter {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        #new-game-btn {
+            display: none;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #444, #333);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #555;
+            font-size: 0.85em;
+        }
+
+        .error {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ff6b6b;
+        }
+
+        /* Scrollbar styling */
+        #story-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #story-area::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+
+        #story-area::-webkit-scrollbar-thumb {
+            background: #e94560;
+            border-radius: 4px;
+        }
+
+        #story-area::-webkit-scrollbar-thumb:hover {
+            background: #c73e54;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ AI Adventure ⚔️</h1>
+            <p class="subtitle">Powered by Ollama & Llama 3.2</p>
+        </header>
+
+        <div id="game-container">
+            <div id="story-area">
+                <div id="start-screen">
+                    <p>Embark on a unique adventure where every choice shapes your destiny.<br>
+                    Powered by AI, no two journeys are ever the same.</p>
+                    <button class="btn" id="start-btn" onclick="startGame()">Begin Your Adventure</button>
+                </div>
+                <div id="story-content" style="display: none;"></div>
+                <div id="loading">
+                    <div class="spinner"></div>
+                    <p>The story unfolds...</p>
+                </div>
+            </div>
+
+            <div id="turn-counter"></div>
+
+            <div id="choices-area" style="display: none;"></div>
+
+            <div id="custom-action-area" style="display: none;">
+                <input type="text" id="custom-input" placeholder="Or type your own action..." onkeypress="handleKeyPress(event)">
+                <button class="btn send-btn" onclick="sendCustomAction()">Do It</button>
+            </div>
+
+            <button class="btn" id="new-game-btn" onclick="startGame()">Start New Adventure</button>
+        </div>
+
+        <footer>
+            <p>Make sure Ollama is running locally with llama3.2 model</p>
+        </footer>
+    </div>
+
+    <script>
+        let isLoading = false;
+
+        function showLoading() {
+            isLoading = true;
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('choices-area').style.display = 'none';
+            document.getElementById('custom-action-area').style.display = 'none';
+            disableButtons(true);
+        }
+
+        function hideLoading() {
+            isLoading = false;
+            document.getElementById('loading').style.display = 'none';
+            disableButtons(false);
+        }
+
+        function disableButtons(disabled) {
+            const buttons = document.querySelectorAll('.choice-btn, .send-btn');
+            buttons.forEach(btn => btn.disabled = disabled);
+            document.getElementById('custom-input').disabled = disabled;
+        }
+
+        function displayStory(text, turn) {
+            const storyContent = document.getElementById('story-content');
+            const startScreen = document.getElementById('start-screen');
+            
+            startScreen.style.display = 'none';
+            storyContent.style.display = 'block';
+            
+            // Check for errors
+            if (text.startsWith('ERROR:')) {
+                storyContent.innerHTML = `<div class="error">${text}</div>`;
+                document.getElementById('choices-area').style.display = 'none';
+                document.getElementById('custom-action-area').style.display = 'none';
+                document.getElementById('new-game-btn').style.display = 'block';
+                return;
+            }
+            
+            storyContent.innerHTML = `<div class="story-text">${formatText(text)}</div>`;
+            
+            // Update turn counter
+            if (turn !== undefined) {
+                document.getElementById('turn-counter').textContent = `Turn: ${turn}`;
+            }
+            
+            // Extract and create choice buttons
+            createChoiceButtons(text);
+            
+            // Show custom action area
+            document.getElementById('custom-action-area').style.display = 'flex';
+            document.getElementById('new-game-btn').style.display = 'block';
+            
+            // Scroll to bottom
+            const storyArea = document.getElementById('story-area');
+            storyArea.scrollTop = storyArea.scrollHeight;
+        }
+
+        function formatText(text) {
+            // Basic formatting - escape HTML and preserve line breaks
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\n/g, '<br>');
+        }
+
+        function createChoiceButtons(text) {
+            const choicesArea = document.getElementById('choices-area');
+            choicesArea.innerHTML = '';
+            
+            // Try to extract numbered choices from the text
+            const choiceRegex = /(?:^|\n)\s*([1-3])\.\s*(.+?)(?=\n\s*[1-3]\.|$)/gs;
+            const choices = [];
+            let match;
+            
+            while ((match = choiceRegex.exec(text)) !== null) {
+                choices.push({
+                    number: match[1],
+                    text: match[2].trim().replace(/\[|\]/g, '')
+                });
+            }
+            
+            // If we found choices, create buttons
+            if (choices.length > 0) {
+                choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.textContent = `${choice.number}. ${choice.text}`;
+                    btn.onclick = () => makeChoice(choice.text);
+                    choicesArea.appendChild(btn);
+                });
+                choicesArea.style.display = 'flex';
+            } else {
+                // If no choices found, try a simpler pattern
+                const simpleRegex = /[1-3]\.\s*\[?([^\]\n]+)\]?/g;
+                const simpleChoices = [];
+                while ((match = simpleRegex.exec(text)) !== null) {
+                    simpleChoices.push(match[1].trim());
+                }
+                
+                if (simpleChoices.length > 0) {
+                    simpleChoices.forEach((choice, i) => {
+                        const btn = document.createElement('button');
+                        btn.className = 'choice-btn';
+                        btn.textContent = `${i + 1}. ${choice}`;
+                        btn.onclick = () => makeChoice(choice);
+                        choicesArea.appendChild(btn);
+                    });
+                    choicesArea.style.display = 'flex';
+                }
+            }
+        }
+
+        async function startGame() {
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                hideLoading();
+                
+                if (data.success) {
+                    displayStory(data.story, data.turn);
+                } else {
+                    displayStory('ERROR: Failed to start the game. Please try again.', 0);
+                }
+            } catch (error) {
+                hideLoading();
+                displayStory('ERROR: Could not connect to the server. Make sure the Flask app is running.', 0);
+            }
+        }
+
+        async function makeChoice(choice) {
+            if (isLoading) return;
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/action', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ choice: choice })
+                });
+                
+                const data = await response.json();
+                hideLoading();
+                
+                if (data.success) {
+                    displayStory(data.story, data.turn);
+                } else {
+                    displayStory('ERROR: ' + (data.error || 'Unknown error occurred'), null);
+                }
+            } catch (error) {
+                hideLoading();
+                displayStory('ERROR: Could not connect to the server.', null);
+            }
+        }
+
+        async function sendCustomAction() {
+            const input = document.getElementById('custom-input');
+            const action = input.value.trim();
+            
+            if (!action || isLoading) return;
+            
+            showLoading();
+            input.value = '';
+            
+            try {
+                const response = await fetch('/api/custom', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action: action })
+                });
+                
+                const data = await response.json();
+                hideLoading();
+                
+                if (data.success) {
+                    displayStory(data.story, data.turn);
+                } else {
+                    displayStory('ERROR: ' + (data.error || 'Unknown error occurred'), null);
+                }
+            } catch (error) {
+                hideLoading();
+                displayStory('ERROR: Could not connect to the server.', null);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendCustomAction();
+            }
+        }
+    </script>
+</body>
+</html>
