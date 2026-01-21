@@ -31,7 +31,8 @@ IMPORTANT FORMATTING RULES:
   1. [First option]
   2. [Second option]
   3. [Third option]
-- Keep responses concise but evocative (2-3 paragraphs max before choices)
+- Keep your narrative to exactly ONE short paragraph (3-4 sentences max) before the choices
+- Be concise and punchy - no lengthy descriptions
 - Never break character or reference being an AI
 """
 
@@ -133,7 +134,7 @@ def take_action():
         game_history[-1]['choice'] = player_choice
     
     # Generate the next part of the story
-    prompt = f"The player chose: {player_choice}\n\nDescribe what happens next and present new choices."
+    prompt = f"The player chose: {player_choice}\n\nDescribe what happens next in ONE short paragraph (3-4 sentences), then present exactly 3 new choices."
     response = query_ollama(prompt, game_history)
     
     # Add new scene to history
