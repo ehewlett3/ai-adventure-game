@@ -245,6 +245,139 @@
         #story-area::-webkit-scrollbar-thumb:hover {
             background: #c73e54;
         }
+
+        /* History button */
+        .header-buttons {
+            margin-top: 15px;
+        }
+
+        .history-btn {
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            padding: 10px 25px;
+            font-size: 0.9em;
+        }
+
+        .history-btn:hover {
+            box-shadow: 0 5px 20px rgba(74, 85, 104, 0.4);
+        }
+
+        /* History modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            max-width: 800px;
+            margin: 30px auto;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 15px;
+            border: 2px solid #e94560;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid #333;
+        }
+
+        .modal-header h2 {
+            color: #e94560;
+            font-size: 1.5em;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: 2px solid #666;
+            color: #999;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        .modal-body {
+            padding: 30px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .history-entry {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #333;
+        }
+
+        .history-entry:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .history-turn {
+            color: #e94560;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .history-scene {
+            color: #e8e8e8;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .history-choice {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: rgba(233, 69, 96, 0.15);
+            border-left: 3px solid #e94560;
+            color: #c0c0c0;
+            font-style: italic;
+        }
+
+        .history-choice::before {
+            content: "➤ You chose: ";
+            color: #e94560;
+            font-style: normal;
+        }
+
+        .no-history {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+        }
+
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #e94560;
+            border-radius: 4px;
+        }
     </style>
 </head>
 <body>
@@ -252,7 +385,23 @@
         <header>
             <h1>⚔️ AI Adventure ⚔️</h1>
             <p class="subtitle">Powered by Ollama & Llama 3.2</p>
+            <div class="header-buttons">
+                <button class="btn history-btn" onclick="showHistory()">📜 View Full Story</button>
+            </div>
         </header>
+
+        <!-- History Modal -->
+        <div id="history-modal" class="modal-overlay" onclick="closeHistoryOnOverlay(event)">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>📜 Your Adventure So Far</h2>
+                    <button class="close-btn" onclick="closeHistory()">&times;</button>
+                </div>
+                <div class="modal-body" id="history-content">
+                    <p class="no-history">Loading...</p>
+                </div>
+            </div>
+        </div>
 
         <div id="game-container">
             <div id="story-area">
@@ -488,6 +637,63 @@
                 sendCustomAction();
             }
         }
+
+        async function showHistory() {
+            const modal = document.getElementById('history-modal');
+            const historyContent = document.getElementById('history-content');
+            
+            modal.style.display = 'block';
+            historyContent.innerHTML = '<p class="no-history">Loading your adventure...</p>';
+            document.body.style.overflow = 'hidden';
+            
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+                
+                if (data.success && data.history.length > 0) {
+                    let html = '';
+                    data.history.forEach((entry, index) => {
+                        html += `<div class="history-entry">`;
+                        html += `<div class="history-turn">${index === 0 ? 'The Beginning' : 'Turn ' + entry.turn}</div>`;
+                        html += `<div class="history-scene">${formatText(entry.scene)}</div>`;
+                        if (entry.choice) {
+                            html += `<div class="history-choice">${escapeHtml(entry.choice)}</div>`;
+                        }
+                        html += `</div>`;
+                    });
+                    historyContent.innerHTML = html;
+                } else {
+                    historyContent.innerHTML = '<p class="no-history">No adventure history yet. Start a new game to begin your journey!</p>';
+                }
+            } catch (error) {
+                historyContent.innerHTML = '<p class="no-history">Could not load history. Please try again.</p>';
+            }
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function closeHistory() {
+            document.getElementById('history-modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeHistoryOnOverlay(event) {
+            if (event.target.id === 'history-modal') {
+                closeHistory();
+            }
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeHistory();
+            }
+        });
     </script>
 </body>
 </html>

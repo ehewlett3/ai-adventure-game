@@ -199,6 +199,24 @@ def get_status():
     })
 
 
+@app.route('/api/history', methods=['GET'])
+def get_history():
+    """Get the full game history as a continuous story."""
+    game_history = session.get('game_history', [])
+    
+    if not game_history:
+        return jsonify({
+            'success': False,
+            'error': 'No game history available. Start a new game first!'
+        })
+    
+    return jsonify({
+        'success': True,
+        'history': game_history,
+        'turn': session.get('turn', 0)
+    })
+
+
 if __name__ == '__main__':
     print("=" * 50)
     print("AI Adventure Game")
